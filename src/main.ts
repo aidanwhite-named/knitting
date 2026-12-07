@@ -2,6 +2,7 @@ import './styles.css';
 import { newPattern } from './model/types';
 import { listPatterns, loadPattern, savePattern } from './store/storage';
 import { mountClickEditor } from './ui/clickEditor';
+import { mountTextEditor } from './ui/textEditor';
 import { buildLayout } from './ui/layout';
 import { mountPartTabs } from './ui/partTabs';
 import { mountPatternInfo } from './ui/patternInfo';
@@ -24,6 +25,7 @@ mountTopBar(L.top, store, { print: () => toast('인쇄 기능을 준비 중이�
 mountPatternInfo(L.info, store);
 mountPartTabs(L.parts, store);
 mountClickEditor(L.click, store);
+mountTextEditor(L.text, store);
 
 document.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey)) return;
