@@ -38,7 +38,8 @@ export function formatPart(part: Part, pattern: Pick<Pattern, 'craft' | 'yarns'>
     while (j + 1 < part.rounds.length && sameRound(part.rounds[i], part.rounds[j + 1])) j++;
     const r = part.rounds[i];
     const label = i === j ? `${i + 1}단` : `${i + 1}~${j + 1}단`;
-    let line = `${label}: ${formatOps(r.ops)} [${counts[j].produced}]`;
+    // Keep a declared count the user wrote, so a mismatch keeps warning instead of being silently 'fixed'.
+    let line = `${label}: ${formatOps(r.ops)} [${r.expectedCount ?? counts[j].produced}]`;
     const yarn = r.yarnId ? pattern.yarns.find((y) => y.id === r.yarnId) : undefined;
     if (yarn) line += ` #실:${yarn.label}`;
     if (r.note) line += ` #메모:${r.note}`;

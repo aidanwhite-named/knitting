@@ -1,3 +1,4 @@
+import { STITCHES } from '../model/stitches';
 import { newId, type Pattern } from '../model/types';
 
 const PREFIX = 'knit-editor:';
@@ -85,10 +86,32 @@ function validate(data: unknown): Pattern {
   if (!Array.isArray(data.parts) || !Array.isArray(data.yarns)) {
     throw new PatternImportError('파츠나 실 목록이 없어요');
   }
+  if (data.parts.length === 0) throw new PatternImportError('파츠가 하나도 없어요');
   for (const part of data.parts) {
-    if (!isObj(part) || !Array.isArray(part.rounds) || !isObj(part.start)) {
+    if (!isObj(part) || typeof part.id !== 'string' || !Array.isArray(part.rounds) || !isObj(part.start)
+      || !['magicRing', 'chainRing', 'castOn'].includes(part.start.type as string)) {
       throw new PatternImportError('파츠 정보가 올바르지 않아요');
+    }
+    for (const round of part.rounds) {
+      if (!isObj(round) || typeof round.id !== 'string' || !validOps(round.ops)) {
+        throw new PatternImportError('단 정보가 올바르지 않아요');
+      }
+    }
+  }
+  for (const y of data.yarns) {
+    if (!isObj(y) || typeof y.id !== 'string' || typeof y.label !== 'string') {
+      throw new PatternImportError('실 목록이 올바르지 않아요');
     }
   }
   return data as unknown as Pattern;
+}
+
+function validOps(ops: unknown): boolean {
+  if (!Array.isArray(ops)) return false;
+  return ops.every((op) => {
+    if (!isObj(op) || typeof op.times !== 'number' || !Number.isFinite(op.times) || op.times < 0) return false;
+    if (op.kind === 'stitch') return typeof op.stitch === 'string' && Object.hasOwn(STITCHES, op.stitch);
+    if (op.kind === 'repeat') return validOps(op.ops);
+    return false;
+  });
 }

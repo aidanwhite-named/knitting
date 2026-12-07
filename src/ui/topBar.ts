@@ -91,8 +91,8 @@ export function mountTopBar(root: HTMLElement, store: Store, hooks: { print: () 
     if (!file) return;
     try {
       const p = importJson(await file.text());
+      store.load(p); // load first: never store a pattern the app cannot open
       savePattern(p);
-      store.load(p);
       toast(`'${p.name}' 도안을 가져왔어요`);
     } catch (e) {
       toast(e instanceof PatternImportError ? e.message : '도안 파일을 읽을 수 없어요', 'error');

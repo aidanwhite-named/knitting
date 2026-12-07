@@ -1,6 +1,5 @@
 import './styles.css';
 import { newPattern } from './model/types';
-import { listPatterns, loadPattern, savePattern } from './store/storage';
 import { mountClickEditor } from './ui/clickEditor';
 import { mountTextEditor } from './ui/textEditor';
 import { mountPreview } from './ui/previewPanel';
@@ -10,20 +9,25 @@ import { mountPatternInfo } from './ui/patternInfo';
 import { createStore } from './ui/state';
 import { mountTopBar } from './ui/topBar';
 import { printPattern } from './print/print';
+import { printIssues } from './print/printIssues';
+import { bootPattern } from './ui/boot';
 
-function initialPattern() {
-  for (const entry of listPatterns()) {
-    const p = loadPattern(entry.id);
-    if (p) return p;
+const store = (() => {
+  try {
+    return createStore(bootPattern());
+  } catch {
+    return createStore(newPattern('crochet'));
   }
-  const p = newPattern('crochet');
-  savePattern(p);
-  return p;
-}
-
-const store = createStore(initialPattern());
+})();
 const L = buildLayout(document.getElementById('app')!, store);
-mountTopBar(L.top, store, { print: () => printPattern(store.get().pattern) });
+mountTopBar(L.top, store, {
+  print: () => {
+    const p = store.get().pattern;
+    const n = printIssues(p);
+    if (n > 0 && !window.confirm(`코 수 경고나 텍스트 오류가 ${n}개 있어요. 그래도 인쇄할까요?`)) return;
+    printPattern(p);
+  },
+});
 mountPatternInfo(L.info, store);
 mountPartTabs(L.parts, store);
 mountClickEditor(L.click, store);

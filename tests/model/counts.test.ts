@@ -59,6 +59,6 @@ test('expandOps flattens with times 1', () => {
 });
 
 test('round 1 after ring skips consumption check', () => {
-  const c = countPart(part([round([st('sc', 8)])]), 'crochet');
+  const c = countPart(part([round([st('sc', 8)])], { type: 'magicRing' }), 'crochet');
   expect(c[0].warnings).toEqual([]);
 });

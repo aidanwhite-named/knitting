@@ -5,6 +5,7 @@ import {
 import { JOINED_NOTE, stitchesFor } from '../model/stitches';
 import type { StartSpec, StitchId } from '../model/types';
 import { formatOps } from '../text/format';
+import { errorsFor } from './textSync';
 import { h, on } from './dom';
 import { currentPart, type Store } from './state';
 
@@ -75,12 +76,22 @@ export function mountClickEditor(root: HTMLElement, store: Store): void {
     root.replaceChildren(settings, palette, actions, list);
   };
 
+  /** Click edits re-canonicalize the text; if the typed text has error lines, those would vanish — ask first. */
+  const okToEdit = (): boolean => {
+    const n = errorsFor(store.get().pattern).length;
+    if (n === 0) return true;
+    const ok = window.confirm(`텍스트에 오류가 있는 줄이 ${n}개 있어요. 클릭으로 고치면 그 줄은 사라져요 (실행 취소로 되돌릴 수 있어요). 계속할까요?`);
+    if (!ok) render();
+    return ok;
+  };
+
   const withPart = () => {
     const s = store.get();
     return { s, part: currentPart(s) };
   };
 
   on(root, 'click', 'button[data-stitch]', (el) => {
+    if (!okToEdit()) return;
     const { s, part } = withPart();
     let p = s.pattern;
     let roundId = s.roundId;
@@ -89,11 +100,13 @@ export function mountClickEditor(root: HTMLElement, store: Store): void {
       const rounds = p.parts.find((x) => x.id === part.id)!.rounds;
       roundId = rounds[rounds.length - 1].id;
     }
-    store.set({ roundId });
+    // Commit first: selecting a round id that is not in the pattern yet would be reset to null.
     store.commit(appendStitch(p, part.id, roundId, el.dataset.stitch as StitchId));
+    store.set({ roundId });
   });
 
   on(root, 'click', '[data-action]', (el) => {
+    if (!okToEdit()) return;
     const { s, part } = withPart();
     const rid = s.roundId;
     switch (el.dataset.action) {
@@ -130,12 +143,14 @@ export function mountClickEditor(root: HTMLElement, store: Store): void {
   });
 
   on(root, 'change', 'select.round-yarn', (el) => {
+    if (!okToEdit()) return;
     const { s, part } = withPart();
     const sel = el as HTMLSelectElement;
     store.commit(setRoundYarn(s.pattern, part.id, sel.dataset.roundId!, sel.value || undefined));
   });
 
   on(root, 'change', 'select[name="start"], input[name="start-count"]', () => {
+    if (!okToEdit()) return;
     const { s, part } = withPart();
     const type = (root.querySelector('select[name="start"]') as HTMLSelectElement).value as StartSpec['type'];
     const raw = (root.querySelector('input[name="start-count"]') as HTMLInputElement).value;
@@ -144,6 +159,7 @@ export function mountClickEditor(root: HTMLElement, store: Store): void {
   });
 
   on(root, 'change', 'input[name="join"]', (el) => {
+    if (!okToEdit()) return;
     const { s, part } = withPart();
     store.commit(setJoinMode(s.pattern, part.id, (el as HTMLInputElement).value as 'spiral' | 'joined'));
   });

@@ -11,7 +11,7 @@ export const OVAL_START_MESSAGE = '타원 시작은 아직 지원하지 않아�
 
 class BodyError extends Error {}
 
-const ROUND_RE = /^(?:(\d+)(?:\s*[~-]\s*(\d+))?\s*단|R(?:nd)?\s*(\d+)(?:\s*-\s*(\d+))?)\s*[:.]?\s*(.*)$/i;
+const ROUND_RE = /^(?:(\d+)(?:\s*단)?(?:\s*[~-]\s*(\d+))?\s*단|R(?:nd)?\s*(\d+)(?:\s*-\s*(\d+))?)\s*[:.]?\s*(.*)$/i;
 
 /** Parses pattern text into parts. Lines with errors are dropped; the rest stays usable. */
 export function parsePattern(text: string, craft: Craft, yarns: Yarn[]): ParseResult {
@@ -82,7 +82,9 @@ export function parsePattern(text: string, craft: Craft, yarns: Yarn[]): ParseRe
     const expectedNo = nextNo;
     nextNo = Math.max(from, to) + 1;
     try {
-      const proto = parseRoundBody(m[5], craft, yarns);
+      const soft: string[] = [];
+      const proto = parseRoundBody(m[5], craft, yarns, soft);
+      for (const message of soft) errors.push({ line: lineNo, message });
       if (to < from) throw new BodyError('단 범위가 거꾸로 되어 있어요');
       for (let i = from; i <= to; i++) {
         part.rounds.push({ ...structuredClone(proto), id: newId() });
@@ -124,7 +126,8 @@ function parseStart(line: string): StartSpec | null {
 
 type Body = Omit<Round, 'id'>;
 
-function parseRoundBody(body: string, craft: Craft, yarns: Yarn[]): Body {
+/** Parses a round body. Fatal problems throw BodyError; non-fatal ones go to `soft` and the round is kept. */
+function parseRoundBody(body: string, craft: Craft, yarns: Yarn[], soft: string[]): Body {
   let rest = body;
   const round: Body = { ops: [] };
 
@@ -136,13 +139,15 @@ function parseRoundBody(body: string, craft: Craft, yarns: Yarn[]): Body {
   const yarnTag = /#(?:실|색):\s*(\S+)/.exec(rest);
   if (yarnTag) {
     const label = yarnTag[1];
-    const y = yarns.find((yy) => yy.label === label);
-    if (!y) throw new BodyError(`실 ${label}를 실 목록에서 찾을 수 없어요`);
-    round.yarnId = y.id;
+    const y = yarns.find((yy) => yy.label === label)
+      ?? yarns.find((yy) => yy.label === label.replace(/실$/, ''))
+      ?? yarns.find((yy) => yy.name !== '' && yy.name === label);
+    if (y) round.yarnId = y.id;
+    else soft.push(`실 ${label}를 실 목록에서 찾을 수 없어요`);
     rest = rest.slice(0, yarnTag.index) + rest.slice(yarnTag.index + yarnTag[0].length);
   }
   rest = rest.trim();
-  const expected = /(?:\[\s*(\d+)\s*\]|\(\s*(\d+)\s*코\s*\))$/.exec(rest);
+  const expected = /(?:\[\s*(\d+)\s*\]|\(\s*(\d+)\s*코?\s*\))$/.exec(rest);
   if (expected) {
     round.expectedCount = Number(expected[1] ?? expected[2]);
     rest = rest.slice(0, expected.index).trim();
@@ -221,6 +226,8 @@ class OpParser {
         continue;
       }
       if ((c === '×' || c === '*') && toks.length > 0) { this.i++; continue; }
+      // "늘x6", "inc x 6": a lowercase x right after a stitch and before a number is "times".
+      if (c === 'x' && toks[toks.length - 1]?.t === 'st' && /^x\s*\d/.test(this.s.slice(this.i))) { this.i++; continue; }
       const st = this.stitch();
       if (st) { toks.push({ t: 'st', op: st }); continue; }
       throw new BodyError(`'${this.word()}'은(는) 모르는 기호예요`);
@@ -239,7 +246,7 @@ class OpParser {
   private stitch(): StitchOp | null {
     let mod: StitchOp['mod'];
     const rest = this.s.slice(this.i);
-    const pre = /^(?:(뒤|앞)\s*:\s*|(blo|flo)\s+)/i.exec(rest);
+    const pre = /^(?:(뒤|앞)(?:\s*:\s*|\s+)|(blo|flo)\s+)/i.exec(rest);
     let offset = 0;
     if (pre) {
       mod = (pre[1] === '뒤' || pre[2]?.toLowerCase() === 'blo') ? 'BLO' : 'FLO';

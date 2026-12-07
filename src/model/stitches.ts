@@ -25,7 +25,7 @@ export const STITCHES: Record<StitchId, StitchDef> = {
   slst: def('slst', 'crochet', '빼뜨기', '●', ['●', '빼뜨기', '빼', 'sl st', 'slst', 'ss'], 1, 1, 0.3),
   sc: def('sc', 'crochet', '짧은뜨기', 'X', ['X', '짧은뜨기', '짧', 'sc'], 1, 1, 1),
   hdc: def('hdc', 'crochet', '긴뜨기', 'T', ['T', '긴뜨기', '긴', 'hdc'], 1, 1, 1.5),
-  dc: def('dc', 'crochet', '한길긴뜨기', '장', ['장', '한길긴뜨기', '한길', 'T̄', 'dc'], 1, 1, 2),
+  dc: def('dc', 'crochet', '한길긴뜨기', '장', ['장', '한길긴뜨기', '한길', 'T̄', '₸', 'dc'], 1, 1, 2),
   tr: def('tr', 'crochet', '두길긴뜨기', '장장', ['장장', '두길긴뜨기', '두길', 'tr'], 1, 1, 3),
   inc: def('inc', 'crochet', '짧은뜨기 늘려뜨기', 'V',
     ['V', '늘림', '늘', '늘려뜨기', '짧은뜨기 늘려뜨기', 'inc'], 1, 2, 1),
