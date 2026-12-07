@@ -32,14 +32,14 @@ export const STITCHES: Record<StitchId, StitchDef> = {
   dec: def('dec', 'crochet', '짧은뜨기 2코 모아뜨기', 'A',
     ['A', '줄임', '줄', '모아뜨기', '짧은뜨기 2코 모아뜨기', 'dec', 'sc2tog'], 2, 1, 1),
   invdec: def('invdec', 'crochet', '투명줄임', 'Â', ['Â', '투명줄임', '투줄', 'invdec'], 2, 1, 1),
-  k: def('k', 'knit', '겉뜨기', 'ㅣ', ['ㅣ', '겉뜨기', '겉', 'k'], 1, 1, 1),
-  p: def('p', 'knit', '안뜨기', 'ㅡ', ['ㅡ', '안뜨기', '안', 'p'], 1, 1, 1),
-  m1r: def('m1r', 'knit', '오른코 늘리기', 'M1R', ['M1R', '오른코 늘리기', '오른늘림', 'm1r'], 0, 1, 1),
-  m1l: def('m1l', 'knit', '왼코 늘리기', 'M1L', ['M1L', '왼코 늘리기', '왼늘림', 'm1l'], 0, 1, 1),
-  kfb: def('kfb', 'knit', '앞뒤 늘리기', 'KFB', ['KFB', '앞뒤 늘리기', '앞뒤늘림', 'kfb'], 1, 2, 1),
-  k2tog: def('k2tog', 'knit', '왼코 겹치기', '⋌', ['⋌', '왼코 겹치기', '왼겹', 'k2tog'], 2, 1, 1),
-  ssk: def('ssk', 'knit', '오른코 겹치기', '⋋', ['⋋', '오른코 겹치기', '오겹', 'ssk'], 2, 1, 1),
-  yo: def('yo', 'knit', '바늘비우기', '○', ['○', '바늘비우기', '걸기코', 'yo'], 0, 1, 1),
+  k: def('k', 'knit', '겉뜨기', 'ㅣ', ['겉', 'ㅣ', '겉뜨기', 'k'], 1, 1, 1),
+  p: def('p', 'knit', '안뜨기', 'ㅡ', ['안', 'ㅡ', '안뜨기', 'p'], 1, 1, 1),
+  m1r: def('m1r', 'knit', '오른코 늘리기', 'M1R', ['오른늘림', 'M1R', '오른코 늘리기', 'm1r'], 0, 1, 1),
+  m1l: def('m1l', 'knit', '왼코 늘리기', 'M1L', ['왼늘림', 'M1L', '왼코 늘리기', 'm1l'], 0, 1, 1),
+  kfb: def('kfb', 'knit', '앞뒤 늘리기', 'KFB', ['앞뒤늘림', 'KFB', '앞뒤 늘리기', 'kfb'], 1, 2, 1),
+  k2tog: def('k2tog', 'knit', '왼코 겹치기', '⋌', ['왼겹', '⋌', '왼코 겹치기', 'k2tog'], 2, 1, 1),
+  ssk: def('ssk', 'knit', '오른코 겹치기', '⋋', ['오겹', '⋋', '오른코 겹치기', 'ssk'], 2, 1, 1),
+  yo: def('yo', 'knit', '바늘비우기', '○', ['걸기코', '○', '바늘비우기', 'yo'], 0, 1, 1),
 };
 
 export function stitchesFor(craft: Craft): StitchDef[] {
@@ -54,6 +54,11 @@ export function findStitch(token: string, craft: Craft): StitchDef | undefined {
   const k = key(token);
   if (!k) return undefined;
   return stitchesFor(craft).find((s) => s.aliases.some((a) => key(a) === k));
+}
+
+/** Canonical token used when formatting text: the first alias. */
+export function textToken(id: StitchId): string {
+  return STITCHES[id].aliases[0];
 }
 
 /** All aliases for a craft, longest first — used by the parser for longest-match tokenizing. */

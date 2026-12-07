@@ -25,3 +25,13 @@ export const ballPart = (): Part => part([
 export function stripIds<T>(v: T): T {
   return JSON.parse(JSON.stringify(v, (k, val) => (k === 'id' ? undefined : val)));
 }
+
+export const CANONICAL = [
+  '[머리]',
+  '원형코 6',
+  '1단: X 6 [6]',
+  '2단: V 6 [12]',
+  '3단: (X, V) ×6 [18]',
+  '4~8단: X 18 [18]',
+  '9단: (X, A) ×6 [12] #실:B',
+].join('\n');
