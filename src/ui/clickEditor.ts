@@ -6,6 +6,7 @@ import { JOINED_NOTE, stitchesFor } from '../model/stitches';
 import type { StartSpec, StitchId } from '../model/types';
 import { formatOps } from '../text/format';
 import { errorsFor } from './textSync';
+import { askText } from './dialog';
 import { h, on } from './dom';
 import { currentPart, type Store } from './state';
 
@@ -129,9 +130,10 @@ export function mountClickEditor(root: HTMLElement, store: Store): void {
         const round = part.rounds.find((r) => r.id === rid);
         if (!round?.ops.length) break;
         const list = round.ops.map((o, i) => `${i + 1}) ${formatOps([o])}`).join('  ');
-        const ans = window.prompt(`묶을 범위와 반복 횟수를 적어 주세요 (예: 1-2 ×6)\n${list}`, `1-${round.ops.length} ×6`);
-        const m = ans ? /(\d+)\s*[-~]\s*(\d+)\s*[×x*]?\s*(\d+)/i.exec(ans) : null;
-        if (m) store.commit(groupRepeat(s.pattern, part.id, rid, Number(m[1]) - 1, Number(m[2]) - 1, Number(m[3])));
+        void askText('반복 묶기: 범위와 횟수 (예: 1-2 ×6)', `1-${round.ops.length} ×6`, list).then((ans) => {
+          const m = ans ? /(\d+)\s*[-~]\s*(\d+)\s*[×x*]?\s*(\d+)/i.exec(ans) : null;
+          if (m) store.commit(groupRepeat(store.get().pattern, part.id, rid, Number(m[1]) - 1, Number(m[2]) - 1, Number(m[3])));
+        });
         break;
       }
     }

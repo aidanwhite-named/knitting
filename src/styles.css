@@ -106,3 +106,11 @@ main > section { display: flex; flex-direction: column; min-height: 0; border-ri
 .preview-chart .chart-body svg { max-width: 100%; height: auto; }
 .preview-chart h4 { margin: 12px 0 4px; font-size: 14px; color: var(--muted); }
 .pattern-info .notes input { width: 260px; }
+
+dialog.ask { border: 1px solid var(--line); border-radius: 12px; padding: 18px; width: min(420px, 92vw); box-shadow: 0 12px 40px rgba(0,0,0,.18); }
+dialog.ask::backdrop { background: rgba(43,38,34,.35); }
+dialog.ask h3 { margin: 0 0 8px; font-size: 16px; }
+dialog.ask .hint { margin: 0 0 8px; font-size: 13px; color: var(--muted); white-space: pre-wrap; }
+dialog.ask input { width: 100%; font-size: 16px; padding: 8px 10px; }
+dialog.ask .ask-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+dialog.ask .ask-actions button { min-height: 40px; min-width: 72px; }

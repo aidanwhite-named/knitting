@@ -1,6 +1,7 @@
 import { addPart, deletePart, renamePart } from '../model/edit';
 import { h, on } from './dom';
 import type { Store } from './state';
+import { askText } from './dialog';
 
 export function mountPartTabs(root: HTMLElement, store: Store): void {
   root.classList.add('part-tabs');
@@ -9,18 +10,18 @@ export function mountPartTabs(root: HTMLElement, store: Store): void {
     root.replaceChildren(
       h('span', { class: 'lbl' }, '파츠'),
       ...s.pattern.parts.map((p) => h('span', { class: `tab${p.id === s.partId ? ' active' : ''}` },
-        h('button', { type: 'button', 'data-part': p.id, title: '두 번 클릭하면 이름을 바꿀 수 있어요' }, p.name),
+        h('button', { type: 'button', 'data-part': p.id, title: '두 번 누르면 이름을 바꿀 수 있어요' }, p.name),
         s.pattern.parts.length > 1 ? h('button', { type: 'button', class: 'x', 'data-del-part': p.id, title: '파츠 삭제' }, '×') : null)),
       h('button', { type: 'button', 'data-action': 'add-part', title: '파츠 추가' }, '+'),
     );
   };
 
   on(root, 'click', '[data-part]', (el) => store.set({ partId: el.dataset.part!, roundId: null }));
-  on(root, 'dblclick', '[data-part]', (el) => {
-    const s = store.get();
-    const part = s.pattern.parts.find((p) => p.id === el.dataset.part);
-    const name = part && window.prompt('파츠 이름', part.name);
-    if (part && name?.trim()) store.commit(renamePart(s.pattern, part.id, name.trim()));
+  on(root, 'dblclick', '[data-part]', async (el) => {
+    const part = store.get().pattern.parts.find((p) => p.id === el.dataset.part);
+    if (!part) return;
+    const name = await askText('파츠 이름 바꾸기', part.name);
+    if (name) store.commit(renamePart(store.get().pattern, part.id, name));
   });
   on(root, 'click', '[data-del-part]', (el) => {
     const s = store.get();
@@ -29,11 +30,10 @@ export function mountPartTabs(root: HTMLElement, store: Store): void {
       store.commit(deletePart(s.pattern, part.id));
     }
   });
-  on(root, 'click', '[data-action="add-part"]', () => {
-    const s = store.get();
-    const name = window.prompt('새 파츠 이름', `파츠 ${s.pattern.parts.length + 1}`);
-    if (!name?.trim()) return;
-    const p = addPart(s.pattern, name.trim());
+  on(root, 'click', '[data-action="add-part"]', async () => {
+    const name = await askText('새 파츠 이름', `파츠 ${store.get().pattern.parts.length + 1}`);
+    if (!name) return;
+    const p = addPart(store.get().pattern, name);
     store.commit(p);
     store.set({ partId: p.parts[p.parts.length - 1].id, roundId: null });
   });
