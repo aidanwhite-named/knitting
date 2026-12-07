@@ -11,6 +11,7 @@ import { mountTopBar } from './ui/topBar';
 import { printPattern } from './print/print';
 import { printIssues } from './print/printIssues';
 import { bootPattern } from './ui/boot';
+import { registerSW } from './pwa/register';
 
 const store = (() => {
   try {
@@ -42,3 +43,5 @@ document.addEventListener('keydown', (e) => {
   if (k === 'z' && !e.shiftKey) { e.preventDefault(); store.undo(); }
   else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); store.redo(); }
 });
+
+registerSW();
