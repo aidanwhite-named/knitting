@@ -1,6 +1,6 @@
 import { h } from './dom';
 import type { Store } from './state';
-import { applyText, textFor } from './textSync';
+import { applyText, errorsFor, textFor } from './textSync';
 
 const HELP = '예) 3단: (X, V) ×6 [18]   ·   짧6, 6X, 짧은뜨기 6코 모두 같아요   ·   #실:B  #메모:솜 넣기   ·   [파츠 이름] 으로 파츠 구분';
 
@@ -20,7 +20,7 @@ export function mountTextEditor(root: HTMLElement, store: Store, debounceMs = 20
   let focused = false;
 
   const renderGutter = () => {
-    const errLines = new Set(store.get().textErrors.map((e) => e.line));
+    const errLines = new Set(errorsFor(store.get().pattern).map((e) => e.line));
     const n = ta.value.split('\n').length;
     gutter.replaceChildren(...Array.from({ length: n }, (_, i) =>
       h('div', { class: errLines.has(i + 1) ? 'err' : undefined }, String(i + 1))));
@@ -28,7 +28,7 @@ export function mountTextEditor(root: HTMLElement, store: Store, debounceMs = 20
   };
 
   const renderErrors = () => {
-    const errs = store.get().textErrors;
+    const errs = errorsFor(store.get().pattern);
     errorsEl.replaceChildren(...errs.map((e) => h('li', {}, `${e.line}번째 줄: ${e.message}`)));
     renderGutter();
   };
@@ -50,7 +50,7 @@ export function mountTextEditor(root: HTMLElement, store: Store, debounceMs = 20
   ta.addEventListener('blur', () => {
     focused = false;
     if (timer) { clearTimeout(timer); apply(); }
-    if (!store.get().textErrors.length) {
+    if (!errorsFor(store.get().pattern).length) {
       ta.value = textFor(store.get().pattern);
       renderGutter();
     }

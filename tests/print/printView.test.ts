@@ -45,3 +45,13 @@ test('print embeds snapshots and charts per part', () => {
   expect(section(html, '머리')).toContain('data-stitch');
   expect(section(html, '귀')).not.toContain('<img');
 });
+
+test('written pattern uses reader-friendly yarn and memo notes', () => {
+  const p = sample();
+  p.parts[0].rounds[1].yarnId = 'ya';
+  p.parts[0].rounds[1].note = '솜 넣기';
+  const sec = section(buildPrintHtml(p, {}), '머리');
+  expect(sec).toContain('2단: V 6 [12] (A실) — 솜 넣기');
+  expect(sec).not.toContain('#실:');
+  expect(sec).not.toContain('#메모:');
+});

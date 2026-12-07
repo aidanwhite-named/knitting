@@ -20,11 +20,13 @@ export function applyText(p: Pattern, text: string): { pattern: Pattern; errors:
   return { pattern: { ...structuredClone(p), parts, sourceText: text }, errors };
 }
 
+/** Errors in the text the user typed (empty once the text has been canonicalized away). */
+export function errorsFor(p: Pattern): LineError[] {
+  return p.sourceText !== undefined ? parsePattern(p.sourceText, p.craft, p.yarns).errors : [];
+}
+
 /** Text to show: the user's raw text while it still has errors, otherwise the canonical form. */
 export function textFor(p: Pattern): string {
-  if (p.sourceText !== undefined) {
-    const { errors } = parsePattern(p.sourceText, p.craft, p.yarns);
-    if (errors.length) return p.sourceText;
-  }
+  if (errorsFor(p).length) return p.sourceText!;
   return formatPattern(p);
 }

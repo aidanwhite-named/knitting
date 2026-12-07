@@ -30,7 +30,10 @@ function usedStitches(p: Pattern): StitchId[] {
 
 /** Written rounds for print: the canonical part text without its [name] header and 맺음형 line. */
 function writtenPattern(part: Part, p: Pattern): string {
-  return formatPart(part, p).split('\n').filter((l, i) => i !== 0 && l !== '맺음형').join('\n');
+  return formatPart(part, p).split('\n')
+    .filter((l, i) => i !== 0 && l !== '맺음형')
+    .map((l) => l.replace(/ #실:(\S+)/, ' ($1실)').replace(/ #메모:(.*)$/, ' — $1'))
+    .join('\n');
 }
 
 export function buildPrintHtml(p: Pattern, snapshots: Record<string, string>): string {

@@ -79,3 +79,25 @@ test('editor canonicalizes on blur when there are no errors', async () => {
   ta.dispatchEvent(new Event('blur'));
   expect(ta.value).toContain('1단: X 6 [6]');
 });
+
+test('errors reappear after undo/redo restores erroneous text', async () => {
+  const store = createStore(newPattern('crochet'), false);
+  const el = document.createElement('div');
+  document.body.replaceChildren(el);
+  mountTextEditor(el, store, 0);
+  const ta = el.querySelector('textarea')!;
+  ta.focus();
+  ta.value = '원형코 6\n1단: X 6';
+  ta.dispatchEvent(new Event('input'));
+  await new Promise((r) => setTimeout(r, 10));
+  ta.value = '원형코 6\n1단: X 6\n2단: Q 6';
+  ta.dispatchEvent(new Event('input'));
+  await new Promise((r) => setTimeout(r, 10));
+  ta.blur();
+  ta.dispatchEvent(new Event('blur'));
+  store.undo();
+  store.redo();
+  expect(ta.value).toContain('2단: Q 6');
+  expect(el.querySelector('.errors')!.textContent).toContain("3번째 줄: 'Q'은(는) 모르는 기호예요");
+  expect(el.querySelector('.gutter .err')?.textContent).toBe('3');
+});
