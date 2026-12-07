@@ -9,6 +9,8 @@ export interface AppState {
   roundId: string | null;
   leftTab: 'click' | 'text';
   rightTab: '3d' | 'chart';
+  /** Which half is shown on narrow (phone) screens. */
+  mobilePane: 'edit' | 'preview';
   textErrors: LineError[];
 }
 
@@ -37,7 +39,7 @@ function fixSelection(s: AppState): AppState {
 export function createStore(initial: Pattern, autosave = true): Store {
   let state: AppState = fixSelection({
     pattern: initial, partId: initial.parts[0].id, roundId: null,
-    leftTab: 'click', rightTab: '3d', textErrors: [],
+    leftTab: 'click', rightTab: '3d', mobilePane: 'edit', textErrors: [],
   });
   let history = new History<Pattern>(initial);
   const subs = new Set<(s: AppState) => void>();

@@ -10,15 +10,20 @@ export function mountPartTabs(root: HTMLElement, store: Store): void {
     root.replaceChildren(
       h('span', { class: 'lbl' }, '파츠'),
       ...s.pattern.parts.map((p) => h('span', { class: `tab${p.id === s.partId ? ' active' : ''}` },
-        h('button', { type: 'button', 'data-part': p.id, title: '두 번 누르면 이름을 바꿀 수 있어요' }, p.name),
+        h('button', { type: 'button', 'data-part': p.id, title: '선택된 파츠를 한 번 더 누르면 이름을 바꿀 수 있어요' }, p.name),
         s.pattern.parts.length > 1 ? h('button', { type: 'button', class: 'x', 'data-del-part': p.id, title: '파츠 삭제' }, '×') : null)),
       h('button', { type: 'button', 'data-action': 'add-part', title: '파츠 추가' }, '+'),
     );
   };
 
-  on(root, 'click', '[data-part]', (el) => store.set({ partId: el.dataset.part!, roundId: null }));
-  on(root, 'dblclick', '[data-part]', async (el) => {
-    const part = store.get().pattern.parts.find((p) => p.id === el.dataset.part);
+  // Tapping the tab that is already active renames it (double-tap zooms on phones).
+  on(root, 'click', '[data-part]', async (el) => {
+    const id = el.dataset.part!;
+    if (store.get().partId !== id) {
+      store.set({ partId: id, roundId: null });
+      return;
+    }
+    const part = store.get().pattern.parts.find((p) => p.id === id);
     if (!part) return;
     const name = await askText('파츠 이름 바꾸기', part.name);
     if (name) store.commit(renamePart(store.get().pattern, part.id, name));

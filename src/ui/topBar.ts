@@ -41,12 +41,15 @@ export function mountTopBar(root: HTMLElement, store: Store, hooks: { print: () 
         h('option', { value: '' }, `도안 목록 (${list.length})`),
         ...list.map((x) => h('option', { value: x.id, selected: false }, `${x.id === p.id ? '● ' : ''}${x.name}`))),
       h('span', { class: 'spacer' }),
-      h('button', { type: 'button', 'data-action': 'new-crochet' }, '새 코바늘 도안'),
-      h('button', { type: 'button', 'data-action': 'new-knit' }, '새 대바늘 도안'),
-      h('button', { type: 'button', 'data-action': 'save' }, '저장'),
-      h('button', { type: 'button', 'data-action': 'export' }, '내보내기'),
-      h('button', { type: 'button', 'data-action': 'import' }, '가져오기'),
-      h('button', { type: 'button', 'data-action': 'delete' }, '삭제'),
+      h('details', { class: 'more' },
+        h('summary', { 'aria-label': '더 보기' }, '⋯'),
+        h('div', { class: 'more-items' },
+          h('button', { type: 'button', 'data-action': 'new-crochet' }, '새 코바늘 도안'),
+          h('button', { type: 'button', 'data-action': 'new-knit' }, '새 대바늘 도안'),
+          h('button', { type: 'button', 'data-action': 'save' }, '저장'),
+          h('button', { type: 'button', 'data-action': 'export' }, '내보내기'),
+          h('button', { type: 'button', 'data-action': 'import' }, '가져오기'),
+          h('button', { type: 'button', 'data-action': 'delete' }, '삭제'))),
       h('button', { type: 'button', 'data-action': 'print', class: 'primary' }, '인쇄'),
       fileInput,
     );
@@ -68,6 +71,7 @@ export function mountTopBar(root: HTMLElement, store: Store, hooks: { print: () 
     else if (id) toast('도안을 열 수 없어요', 'error');
   });
   on(root, 'click', '[data-action]', (el) => {
+    el.closest('details')?.removeAttribute('open');
     const s = store.get();
     switch (el.dataset.action) {
       case 'new-crochet': create('crochet'); break;

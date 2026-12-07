@@ -8,6 +8,11 @@ const YARN_COLORS = ['#e8b4b8', '#f5f0e6', '#8fb8de', '#a8d5ba', '#f6d186', '#b3
 /** Yarn list, hook/needle size, gauge, tools — shown at the top of the editor. */
 export function mountPatternInfo(root: HTMLElement, store: Store): void {
   root.classList.add('pattern-info');
+  // Collapsed by default on phones; the user's open/closed choice survives re-renders.
+  let open = !(typeof matchMedia === 'function' && matchMedia('(max-width: 767px)').matches);
+  root.addEventListener('toggle', (e) => {
+    if ((e.target as Element).matches('details.info-details')) open = (e.target as HTMLDetailsElement).open;
+  }, true);
 
   const render = () => {
     const { pattern: p } = store.get();
@@ -20,7 +25,9 @@ export function mountPatternInfo(root: HTMLElement, store: Store): void {
       h('input', { type: 'text', value: y.amount ?? '', placeholder: '분량', 'data-field': 'amount', class: 'w-short' }),
       h('button', { type: 'button', 'data-action': 'del-yarn', title: '실 삭제', disabled: p.yarns.length <= 1 }, '×'),
     ));
-    root.replaceChildren(
+    const summaryText = `도안 정보 · 실 ${p.yarns.length}개${p.toolSize ? ` · ${p.toolSize}` : ''}`;
+    root.replaceChildren(h('details', { class: 'info-details', open },
+      h('summary', {}, summaryText),
       h('div', { class: 'yarns' }, h('span', { class: 'lbl' }, '실 목록'), ...chips,
         h('button', { type: 'button', 'data-action': 'add-yarn' }, '+ 실 추가')),
       h('div', { class: 'meta' },
@@ -34,7 +41,7 @@ export function mountPatternInfo(root: HTMLElement, store: Store): void {
         h('label', {}, '부자재 ', h('input', { type: 'text', 'data-meta': 'tools', value: p.tools, placeholder: '예: 솜, 눈 단추 8mm' })),
         h('label', { class: 'notes' }, '메모 ', h('input', { type: 'text', 'data-meta': 'notes', value: p.notes, placeholder: '인쇄물 끝에 들어가요' })),
       ),
-    );
+    ));
   };
 
   const yarnOf = (el: HTMLElement): Yarn | undefined => {

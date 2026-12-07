@@ -28,14 +28,16 @@ export function buildLayout(app: HTMLElement, store: Store): Layout {
   const rightTabs = h('div', { class: 'tabs', role: 'tablist' },
     h('button', { type: 'button', 'data-right': '3d' }, '3D 미리보기'),
     h('button', { type: 'button', 'data-right': 'chart' }, '기호 차트'));
-  app.replaceChildren(
-    L.top, L.info, L.parts,
-    h('main', {},
-      h('section', { class: 'left' }, leftTabs, L.click, L.text),
-      h('section', { class: 'right' }, rightTabs, L.preview3d, L.chart)),
-  );
+  const main = h('main', {},
+    h('section', { class: 'left' }, leftTabs, L.click, L.text),
+    h('section', { class: 'right' }, rightTabs, L.preview3d, L.chart));
+  const mobileNav = h('nav', { class: 'mobile-nav', 'aria-label': '화면 전환' },
+    h('button', { type: 'button', 'data-mobile': 'edit' }, h('span', { class: 'ico' }, '✎'), '편집'),
+    h('button', { type: 'button', 'data-mobile': 'preview' }, h('span', { class: 'ico' }, '◎'), '미리보기'));
+  app.replaceChildren(L.top, L.info, L.parts, main, mobileNav);
 
   on(app, 'click', '[data-left]', (el) => store.set({ leftTab: el.dataset.left as 'click' | 'text' }));
+  on(app, 'click', '[data-mobile]', (el) => store.set({ mobilePane: el.dataset.mobile as 'edit' | 'preview' }));
   on(app, 'click', '[data-right]', (el) => store.set({ rightTab: el.dataset.right as '3d' | 'chart' }));
 
   const sync = () => {
@@ -46,6 +48,8 @@ export function buildLayout(app: HTMLElement, store: Store): Layout {
     L.text.hidden = s.leftTab !== 'text';
     L.preview3d.hidden = s.rightTab !== '3d';
     L.chart.hidden = s.rightTab !== 'chart';
+    main.dataset.mobilePane = s.mobilePane;
+    for (const b of mobileNav.querySelectorAll<HTMLElement>('button')) b.classList.toggle('active', b.dataset.mobile === s.mobilePane);
   };
   store.subscribe(sync);
   sync();
