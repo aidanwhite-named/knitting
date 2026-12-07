@@ -9,6 +9,7 @@ export interface PlacedStitch { stitch: StitchId; mod?: StitchOp['mod']; angle: 
 
 const RING0 = 40;
 const RING_GAP = 28;
+const LBL = 'font-size="11" font-family="sans-serif" fill="#666" text-anchor="middle"';
 const f = (n: number) => (Math.round(n * 100) / 100).toString();
 
 /** Angles for each expanded stitch of a round: each takes max(1, produces) slots, first slot starts at the top. */
@@ -29,12 +30,11 @@ export function renderRadialChart(part: Part, opts: ChartOptions = {}): string {
   const outer = RING0 + Math.max(n, 1) * RING_GAP + 30;
   const out: string[] = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" class="chart radial" viewBox="${-outer} ${-outer} ${outer * 2} ${outer * 2}" width="${outer * 2}" height="${outer * 2}">`);
-  out.push('<style>.ring{fill:none;stroke:#ddd;stroke-width:1}.hl{fill:none;stroke:#e0742c;stroke-width:3}.seam{stroke:#c0392b;stroke-width:1.5;stroke-dasharray:4 3}.lbl{font:11px sans-serif;fill:#666;text-anchor:middle}</style>');
 
   // centre: start marker
   const startLabel = part.start.type === 'chainRing' ? '사슬고리' : '원형코';
   out.push(`<circle cx="0" cy="0" r="10" fill="none" stroke="#888" stroke-width="1.5"/>`);
-  out.push(`<text class="lbl" x="0" y="${RING0 - 18}">${startLabel}</text>`);
+  out.push(`<text class="lbl" ${LBL} x="0" y="${RING0 - 18}">${startLabel}</text>`);
 
   part.rounds.forEach((round, i) => {
     const k = i + 1;
@@ -43,7 +43,9 @@ export function renderRadialChart(part: Part, opts: ChartOptions = {}): string {
     if (yarn) {
       out.push(`<circle cx="0" cy="0" r="${R}" fill="none" stroke="${escapeXml(yarn.colorHex)}" stroke-opacity="0.35" stroke-width="${RING_GAP - 4}"/>`);
     }
-    out.push(`<circle class="${opts.highlightRound === k ? 'hl' : 'ring'}" cx="0" cy="0" r="${R}"/>`);
+    out.push(opts.highlightRound === k
+      ? `<circle class="hl" cx="0" cy="0" r="${R}" fill="none" stroke="#e0742c" stroke-width="3"/>`
+      : `<circle class="ring" cx="0" cy="0" r="${R}" fill="none" stroke="#ddd" stroke-width="1"/>`);
     const placed = roundLayout(round.ops);
     const total = placed.reduce((a, p) => a + p.slots, 0) || 1;
     const scale = Math.max(0.35, Math.min(1, (2 * Math.PI * R) / total / 22));
@@ -57,11 +59,11 @@ export function renderRadialChart(part: Part, opts: ChartOptions = {}): string {
       out.push(`<g data-round="${k}" data-stitch="${p.stitch}" color="#222" transform="translate(${f(x)},${f(y)}) rotate(${f(rot)}) scale(${f(scale)})">${symbolSvg(p.stitch)}${modMark}</g>`);
     }
     // round number at the top, between the last and first stitch
-    out.push(`<text class="lbl" x="0" y="${f(-R + 4)}" paint-order="stroke" stroke="#fff" stroke-width="3">${k}</text>`);
+    out.push(`<text class="lbl" ${LBL} x="0" y="${f(-R + 4)}" paint-order="stroke" stroke="#fff" stroke-width="3">${k}</text>`);
   });
 
   if (part.joinMode === 'joined' && n > 0) {
-    out.push(`<line class="seam" x1="0" y1="${-RING0 + RING_GAP / 2}" x2="0" y2="${-(RING0 + (n - 1) * RING_GAP + RING_GAP / 2)}"/>`);
+    out.push(`<line class="seam" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3" x1="0" y1="${-RING0 + RING_GAP / 2}" x2="0" y2="${-(RING0 + (n - 1) * RING_GAP + RING_GAP / 2)}"/>`);
   }
   out.push('</svg>');
   return out.join('');

@@ -3,6 +3,7 @@ import { newPattern } from './model/types';
 import { listPatterns, loadPattern, savePattern } from './store/storage';
 import { mountClickEditor } from './ui/clickEditor';
 import { mountTextEditor } from './ui/textEditor';
+import { mountPreview } from './ui/previewPanel';
 import { buildLayout } from './ui/layout';
 import { mountPartTabs } from './ui/partTabs';
 import { mountPatternInfo } from './ui/patternInfo';
@@ -26,6 +27,7 @@ mountPatternInfo(L.info, store);
 mountPartTabs(L.parts, store);
 mountClickEditor(L.click, store);
 mountTextEditor(L.text, store);
+mountPreview(L.preview3d, L.chart, store);
 
 document.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey)) return;

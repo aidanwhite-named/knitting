@@ -93,3 +93,15 @@ main > section { display: flex; flex-direction: column; min-height: 0; border-ri
 .editor-box .gutter .err { color: #fff; background: var(--warn); border-radius: 0 4px 4px 0; }
 .editor-box textarea { flex: 1; border: none; border-radius: 0; resize: none; padding: 8px 10px; font: 14px/1.6 ui-monospace, Consolas, "Malgun Gothic", monospace; outline: none; }
 .errors { margin: 0; padding: 0 0 0 18px; color: var(--warn); font-size: 13px; }
+
+.preview-3d { display: flex; flex-direction: column; gap: 8px; position: relative; }
+.preview-3d .canvas-box { flex: 1; min-height: 320px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+.preview-3d .canvas-box canvas { display: block; width: 100% !important; height: 100% !important; cursor: grab; }
+.preview-3d .empty-3d { position: absolute; top: 45%; left: 0; right: 0; text-align: center; color: var(--muted); pointer-events: none; }
+.preview-3d .dims { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.preview-3d .dim-line { font-weight: 600; }
+.preview-3d .warn-text { color: var(--warn); font-size: 13px; }
+.preview-chart .chart-actions { display: flex; gap: 6px; margin-bottom: 8px; }
+.preview-chart .chart-body { overflow: auto; text-align: center; }
+.preview-chart .chart-body svg { max-width: 100%; height: auto; }
+.preview-chart h4 { margin: 12px 0 4px; font-size: 14px; color: var(--muted); }
