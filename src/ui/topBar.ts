@@ -25,6 +25,9 @@ export function safeFileName(name: string): string {
   return (name.trim() || '도안').replace(/[\\/:*?"<>|]+/g, '_');
 }
 
+const PHONE = '(max-width: 767px)';
+const isPhone = () => typeof matchMedia === 'function' && matchMedia(PHONE).matches;
+
 export function mountTopBar(root: HTMLElement, store: Store, hooks: { print: () => void }): void {
   root.classList.add('top-bar');
   const fileInput = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
@@ -41,7 +44,8 @@ export function mountTopBar(root: HTMLElement, store: Store, hooks: { print: () 
         h('option', { value: '' }, `도안 목록 (${list.length})`),
         ...list.map((x) => h('option', { value: x.id, selected: false }, `${x.id === p.id ? '● ' : ''}${x.name}`))),
       h('span', { class: 'spacer' }),
-      h('details', { class: 'more' },
+      // Desktop: always open with the ⋯ summary hidden by CSS, so the buttons sit inline.
+      h('details', { class: 'more', open: !isPhone() },
         h('summary', { 'aria-label': '더 보기' }, '⋯'),
         h('div', { class: 'more-items' },
           h('button', { type: 'button', 'data-action': 'new-crochet' }, '새 코바늘 도안'),
@@ -71,7 +75,7 @@ export function mountTopBar(root: HTMLElement, store: Store, hooks: { print: () 
     else if (id) toast('도안을 열 수 없어요', 'error');
   });
   on(root, 'click', '[data-action]', (el) => {
-    el.closest('details')?.removeAttribute('open');
+    if (isPhone()) el.closest('details')?.removeAttribute('open');
     const s = store.get();
     switch (el.dataset.action) {
       case 'new-crochet': create('crochet'); break;
@@ -105,5 +109,6 @@ export function mountTopBar(root: HTMLElement, store: Store, hooks: { print: () 
 
   root.addEventListener('focusout', () => setTimeout(render, 0));
   store.subscribe(render);
+  if (typeof matchMedia === 'function') matchMedia(PHONE).addEventListener?.('change', render);
   render();
 }
