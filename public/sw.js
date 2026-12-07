@@ -1,5 +1,5 @@
 // Service worker for the pattern editor. Strategy rule mirrors src/pwa/strategy.ts.
-const CACHE = 'knit-editor-v1';
+const CACHE = 'knit-editor-v2';
 const PRECACHE = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -17,7 +17,8 @@ self.addEventListener('activate', (event) => {
 async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
-    const res = await fetch(request);
+    // Skip the HTTP cache (GitHub Pages: max-age=600) so a new deploy shows on the next open.
+    const res = await fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' });
     if (res.ok) cache.put(request, res.clone());
     return res;
   } catch {

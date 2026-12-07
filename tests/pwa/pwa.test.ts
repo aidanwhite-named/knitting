@@ -45,6 +45,8 @@ test('sw.js implements the same strategies', () => {
   expect(sw).toContain("request.mode === 'navigate'");
   expect(sw).toContain('networkFirst');
   expect(sw).toContain('cacheFirst');
+  // Pages sends max-age=600; navigations must revalidate or a deploy stays invisible for 10 min.
+  expect(sw).toContain("cache: 'no-cache'");
 });
 
 test('index.html links the manifest and iOS icon', () => {
