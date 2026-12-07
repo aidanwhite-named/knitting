@@ -27,6 +27,8 @@ export interface Store {
   load(p: Pattern): void;
   undo(): void;
   redo(): void;
+  canUndo(): boolean;
+  canRedo(): boolean;
   subscribe(fn: (s: AppState) => void): () => void;
 }
 
@@ -82,6 +84,8 @@ export function createStore(initial: Pattern, autosave = true): Store {
       save();
       notify();
     },
+    canUndo: () => history.canUndo,
+    canRedo: () => history.canRedo,
     subscribe(fn) {
       subs.add(fn);
       return () => subs.delete(fn);

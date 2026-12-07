@@ -54,6 +54,8 @@ export function mountTopBar(root: HTMLElement, store: Store, hooks: { print: () 
           h('button', { type: 'button', 'data-action': 'export' }, '내보내기'),
           h('button', { type: 'button', 'data-action': 'import' }, '가져오기'),
           h('button', { type: 'button', 'data-action': 'delete' }, '삭제'))),
+      h('button', { type: 'button', 'data-action': 'undo', class: 'icon', title: '되돌리기 (Ctrl+Z)', 'aria-label': '되돌리기', disabled: !store.canUndo() }, '↶'),
+      h('button', { type: 'button', 'data-action': 'redo', class: 'icon', title: '다시 실행 (Ctrl+Y)', 'aria-label': '다시 실행', disabled: !store.canRedo() }, '↷'),
       h('button', { type: 'button', 'data-action': 'print', class: 'primary' }, '인쇄'),
       fileInput,
     );
@@ -91,6 +93,8 @@ export function mountTopBar(root: HTMLElement, store: Store, hooks: { print: () 
         if (p) store.load(p); else create(s.pattern.craft);
         break;
       }
+      case 'undo': store.undo(); break;
+      case 'redo': store.redo(); break;
       case 'print': hooks.print(); break;
     }
   });
