@@ -8,7 +8,8 @@ import { buildLayout } from './ui/layout';
 import { mountPartTabs } from './ui/partTabs';
 import { mountPatternInfo } from './ui/patternInfo';
 import { createStore } from './ui/state';
-import { mountTopBar, toast } from './ui/topBar';
+import { mountTopBar } from './ui/topBar';
+import { printPattern } from './print/print';
 
 function initialPattern() {
   for (const entry of listPatterns()) {
@@ -22,7 +23,7 @@ function initialPattern() {
 
 const store = createStore(initialPattern());
 const L = buildLayout(document.getElementById('app')!, store);
-mountTopBar(L.top, store, { print: () => toast('인쇄 기능을 준비 중이에요') });
+mountTopBar(L.top, store, { print: () => printPattern(store.get().pattern) });
 mountPatternInfo(L.info, store);
 mountPartTabs(L.parts, store);
 mountClickEditor(L.click, store);

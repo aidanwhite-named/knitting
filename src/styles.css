@@ -105,3 +105,4 @@ main > section { display: flex; flex-direction: column; min-height: 0; border-ri
 .preview-chart .chart-body { overflow: auto; text-align: center; }
 .preview-chart .chart-body svg { max-width: 100%; height: auto; }
 .preview-chart h4 { margin: 12px 0 4px; font-size: 14px; color: var(--muted); }
+.pattern-info .notes input { width: 260px; }

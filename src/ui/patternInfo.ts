@@ -32,6 +32,7 @@ export function mountPatternInfo(root: HTMLElement, store: Store): void {
           h('input', { type: 'number', min: 1, class: 'num', 'data-gauge': 'stitchesPer10cm', value: p.gauge.stitchesPer10cm }), '코 × ',
           h('input', { type: 'number', min: 1, class: 'num', 'data-gauge': 'rowsPer10cm', value: p.gauge.rowsPer10cm }), '단'),
         h('label', {}, '부자재 ', h('input', { type: 'text', 'data-meta': 'tools', value: p.tools, placeholder: '예: 솜, 눈 단추 8mm' })),
+        h('label', { class: 'notes' }, '메모 ', h('input', { type: 'text', 'data-meta': 'notes', value: p.notes, placeholder: '인쇄물 끝에 들어가요' })),
       ),
     );
   };
@@ -63,7 +64,7 @@ export function mountPatternInfo(root: HTMLElement, store: Store): void {
   });
 
   on(root, 'change', '[data-meta]', (el) => {
-    const key = el.dataset.meta as 'toolSize' | 'tools';
+    const key = el.dataset.meta as 'toolSize' | 'tools' | 'notes';
     store.commit(setMeta(store.get().pattern, { [key]: (el as HTMLInputElement).value }));
   });
 
