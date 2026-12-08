@@ -579,16 +579,28 @@ function interpretRound(body: string, ctx: RoundCtx): RoundResult {
     }
   }
 
+  // Photo text often reads "6코" as "62" (코 looks like 2): offer the count without that 2.
+  const ocrFix = new Map<Item[], string>();
+  const misread = (it: Item) => it.kind === 'st' && it.hasNum && it.times >= 12 && it.times % 10 === 2;
+  if (all.items.some(misread)) {
+    const cand = all.items.map((it) => (misread(it) ? { ...it, times: (it.times - 2) / 10 } : it));
+    ocrFix.set(cand, all.items.filter(misread).map((it) => `'${it.times}'를 ${(it.times - 2) / 10}코로 읽었어요(사진의 '코'가 2로 읽힌 것 같아요)`).join(', '));
+    candidates.push(cand);
+  }
+
   let best: Op[] = [];
   let bestScore = -1;
+  let bestCand = candidates[0];
   for (const cand of candidates) {
     const ops = finish(resolve(cand, prev, res.expected));
     const { consumed, produced } = roundCounts(ops, joined);
     const score = (prev === 0 || consumed === prev ? 2 : 0)
       + (res.expected === undefined || produced === res.expected ? 1 : 0);
-    if (score > bestScore) { best = ops; bestScore = score; }
+    if (score > bestScore) { best = ops; bestScore = score; bestCand = cand; }
   }
   res.ops = best;
+  const fixMsg = ocrFix.get(bestCand);
+  if (fixMsg) res.messages.push(fixMsg);
   return res;
 }
 

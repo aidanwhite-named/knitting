@@ -15,6 +15,21 @@ export function ocrAvailable(loc: Pick<Location, 'protocol'> = location): boolea
 
 const MAX_SIDE = 2000;
 
+/**
+ * Cleans raw OCR text: tesseract spaces out Korean/Japanese syllables ("매 직 링 에") and
+ * pads brackets ("( 짧 1"). Joins those back so the converter sees normal words.
+ */
+export function tidyOcrText(text: string): string {
+  const cjk = '[가-힣ぁ-んァ-ン一-龥々]';
+  return text
+    .replace(new RegExp(`(?<=${cjk}) +(?=${cjk})`, 'g'), '')
+    .replace(/([(\[]) +/g, '$1')
+    .replace(/ +([)\]])/g, '$1')
+    .replace(/(\d) +(?=단|段|코|目|번|회)/g, '$1')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n');
+}
+
 /** Shrinks big photos on the device; small ones pass through unchanged. */
 export async function downscale(blob: Blob, maxSide = MAX_SIDE): Promise<Blob> {
   if (typeof createImageBitmap !== 'function') return blob;
@@ -55,7 +70,7 @@ export const recognizeImages: OcrFn = async (images, langs, onProgress) => {
     const texts: string[] = [];
     for (; page < images.length; page++) {
       const { data } = await worker.recognize(await downscale(images[page]));
-      texts.push(data.text.trim());
+      texts.push(tidyOcrText(data.text).trim());
     }
     return texts.join('\n\n');
   } finally {

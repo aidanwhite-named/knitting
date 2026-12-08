@@ -137,6 +137,13 @@ test('ocrDigits', () => {
   expect(r.warnCount).toBe(0);
 });
 
+test('ocrKoAsTwo', () => {
+  const { counts: c, r } = counts(lines('1단 : 매직링에짧은뜨기 62 (6)', '2단 : 늘려뜨기 6번 (12)', '3단 : 짧은뜨기 12코 (12)'));
+  expect(c[0]).toEqual([6, 12, 12]);
+  expect(r.lines[0].messages.join()).toContain("'62'를 6코로");
+  expect(r.lines[2].messages).toEqual([]); // a real 12 stays 12
+});
+
 test('aroundOnFirstRound', () => {
   const { counts: c } = counts('Rnd 1: sc around (6)');
   expect(c[0]).toEqual([6]);
