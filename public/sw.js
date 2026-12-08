@@ -1,5 +1,5 @@
 // Service worker for the pattern editor. Strategy rule mirrors src/pwa/strategy.ts.
-const CACHE = 'knit-editor-v2';
+const CACHE = 'knit-editor-v3';
 const PRECACHE = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -46,5 +46,5 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   const rel = url.pathname.slice(scope.pathname.length);
-  if (rel.startsWith('icons/') || rel === 'manifest.webmanifest') event.respondWith(cacheFirst(request));
+  if (rel.startsWith('icons/') || rel.startsWith('ocr/') || rel === 'manifest.webmanifest') event.respondWith(cacheFirst(request));
 });

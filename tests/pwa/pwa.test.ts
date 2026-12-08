@@ -35,6 +35,7 @@ test('fetch strategy: pages network-first, static assets cache-first, others pas
   expect(strategyFor(new URL('https://aidanwhite-named.github.io/knitting/'), 'navigate', scope)).toBe('network-first');
   expect(strategyFor(new URL('https://aidanwhite-named.github.io/knitting/icons/icon-192.png'), 'no-cors', scope)).toBe('cache-first');
   expect(strategyFor(new URL('https://aidanwhite-named.github.io/knitting/manifest.webmanifest'), 'cors', scope)).toBe('cache-first');
+  expect(strategyFor(new URL('https://aidanwhite-named.github.io/knitting/ocr/worker.min.js'), 'cors', scope)).toBe('cache-first');
   expect(strategyFor(new URL('https://example.com/x.png'), 'no-cors', scope)).toBe('passthrough');
   expect(strategyFor(new URL('https://aidanwhite-named.github.io/other/'), 'navigate', scope)).toBe('passthrough');
 });
@@ -45,6 +46,7 @@ test('sw.js implements the same strategies', () => {
   expect(sw).toContain("request.mode === 'navigate'");
   expect(sw).toContain('networkFirst');
   expect(sw).toContain('cacheFirst');
+  expect(sw).toContain("rel.startsWith('ocr/')");
   // Pages sends max-age=600; navigations must revalidate or a deploy stays invisible for 10 min.
   expect(sw).toContain("cache: 'no-cache'");
 });

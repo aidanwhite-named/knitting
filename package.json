@@ -6,8 +6,8 @@
     "doc": "docs"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "node scripts/copy-ocr.mjs && vite",
+    "build": "node scripts/copy-ocr.mjs && tsc --noEmit && vite build",
     "test": "vitest run"
   },
   "devDependencies": {
@@ -20,6 +20,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "tesseract.js": "^7.0.0",
     "three": "^0.187.0"
   },
   "private": true,
