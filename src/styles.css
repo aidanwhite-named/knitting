@@ -159,3 +159,37 @@ dialog.ask .ask-actions button { min-height: 40px; min-width: 72px; }
   .mobile-nav button.active { color: var(--accent); font-weight: 700; }
   .toast { bottom: calc(72px + env(safe-area-inset-bottom)); }
 }
+
+/* 도안 가져오기 */
+dialog.import { border: 1px solid var(--line); border-radius: 12px; padding: 18px; width: min(1040px, 96vw); max-height: 92vh; overflow: auto; box-shadow: 0 12px 40px rgba(0,0,0,.18); }
+dialog.import::backdrop { background: rgba(43,38,34,.35); }
+dialog.import h3 { margin: 0 0 6px; font-size: 16px; }
+dialog.import .hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+dialog.import .import-inputs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+dialog.import .import-inputs button { min-height: 36px; }
+dialog.import .import-jpn { font-size: 13px; color: var(--muted); display: inline-flex; gap: 4px; align-items: center; }
+dialog.import .import-unavailable, dialog.import .import-hint { margin: 0 0 8px; font-size: 13px; padding: 6px 10px; border-radius: 6px; background: var(--accent-soft); }
+dialog.import .import-progress { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-bottom: 8px; }
+dialog.import .import-progress progress { flex: 0 0 160px; }
+dialog.import textarea { width: 100%; min-height: 170px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; resize: vertical; }
+dialog.import .import-summary { margin: 8px 0 4px; font-size: 13px; font-weight: 600; color: var(--ok); }
+dialog.import .import-summary.has-warn { color: var(--warn); }
+dialog.import .import-table-wrap { max-height: 38vh; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
+dialog.import table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+dialog.import th { position: sticky; top: 0; background: var(--bg); text-align: left; font-weight: 600; }
+dialog.import th, dialog.import td { padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+dialog.import td.src { color: var(--muted); max-width: 34ch; overflow-wrap: anywhere; }
+dialog.import td.out { font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+dialog.import td.cnt { white-space: nowrap; }
+dialog.import tr { cursor: pointer; }
+dialog.import tr.warn td { background: #fdecea; }
+dialog.import tr.warn td.msg { color: var(--warn); }
+dialog.import tr.ok td.msg { color: var(--ok); }
+dialog.import tr.skip td { color: var(--muted); font-style: italic; }
+dialog.import .ask-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+dialog.import .ask-actions button { min-height: 40px; min-width: 72px; }
+@media (max-width: 767px) {
+  dialog.import { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; padding: 12px; }
+  dialog.import td.src { max-width: 18ch; }
+  dialog.import textarea { font-size: 16px; }
+}

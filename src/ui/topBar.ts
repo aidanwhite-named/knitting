@@ -4,6 +4,7 @@ import {
   deletePattern, exportJson, importJson, listPatterns, loadPattern, PatternImportError, savePattern,
 } from '../store/storage';
 import { h, on } from './dom';
+import { openImportDialog } from './importDialog';
 import type { Store } from './state';
 
 export function toast(msg: string, kind: 'info' | 'error' = 'info'): void {
@@ -52,7 +53,8 @@ export function mountTopBar(root: HTMLElement, store: Store, hooks: { print: () 
           h('button', { type: 'button', 'data-action': 'new-knit' }, '새 대바늘 도안'),
           h('button', { type: 'button', 'data-action': 'save' }, '저장'),
           h('button', { type: 'button', 'data-action': 'export' }, '내보내기'),
-          h('button', { type: 'button', 'data-action': 'import' }, '가져오기'),
+          h('button', { type: 'button', 'data-action': 'import-pattern' }, '도안 가져오기'),
+          h('button', { type: 'button', 'data-action': 'import' }, '파일 가져오기(.json)'),
           h('button', { type: 'button', 'data-action': 'delete' }, '삭제'))),
       h('button', { type: 'button', 'data-action': 'undo', class: 'icon', title: '되돌리기 (Ctrl+Z)', 'aria-label': '되돌리기', disabled: !store.canUndo() }, '↶'),
       h('button', { type: 'button', 'data-action': 'redo', class: 'icon', title: '다시 실행 (Ctrl+Y)', 'aria-label': '다시 실행', disabled: !store.canRedo() }, '↷'),
@@ -85,6 +87,9 @@ export function mountTopBar(root: HTMLElement, store: Store, hooks: { print: () 
       case 'save': savePattern(s.pattern); toast('저장했어요'); render(); break;
       case 'export': download(`${safeFileName(s.pattern.name)}.json`, exportJson(s.pattern)); break;
       case 'import': fileInput.value = ''; fileInput.click(); break;
+      case 'import-pattern':
+        void openImportDialog(store).then((ok) => { if (ok) toast(`'${store.get().pattern.name}' 도안을 만들었어요`); });
+        break;
       case 'delete': {
         if (!window.confirm(`'${s.pattern.name}' 도안을 삭제할까요? 되돌릴 수 없어요. (내보내기로 백업해 두면 안전해요)`)) break;
         deletePattern(s.pattern.id);
